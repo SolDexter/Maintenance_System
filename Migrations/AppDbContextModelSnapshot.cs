@@ -69,24 +69,33 @@ namespace Maintenance_System.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TicketId"));
 
-                    b.Property<DateTime>("CreatedDate")
+                    b.Property<int>("Category")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("Hostel")
+                        .HasColumnType("int");
+
                     b.Property<string>("ImageUrl")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Location")
+                    b.Property<string>("RoomNumber")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("ReportedByUserId")
+                    b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.Property<int>("Status")
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TechnicianId")
                         .HasColumnType("int");
 
                     b.Property<string>("Title")
@@ -98,7 +107,9 @@ namespace Maintenance_System.Migrations
 
                     b.HasKey("TicketId");
 
-                    b.HasIndex("ReportedByUserId");
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("TechnicianId");
 
                     b.ToTable("MaintenanceTickets");
                 });
@@ -170,13 +181,20 @@ namespace Maintenance_System.Migrations
 
             modelBuilder.Entity("Maintenance_System.Models.MaintenanceTicket", b =>
                 {
-                    b.HasOne("Maintenance_System.Models.User", "ReportedBy")
+                    b.HasOne("Maintenance_System.Models.User", "Student")
                         .WithMany("SubmittedTickets")
-                        .HasForeignKey("ReportedByUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("ReportedBy");
+                    b.HasOne("Maintenance_System.Models.User", "Technician")
+                        .WithMany()
+                        .HasForeignKey("TechnicianId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Student");
+
+                    b.Navigation("Technician");
                 });
 
             modelBuilder.Entity("Maintenance_System.Models.MaintenanceTicket", b =>

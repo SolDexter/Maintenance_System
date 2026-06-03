@@ -16,7 +16,7 @@ namespace Maintenance_System.Controllers
             _authService = authService;
         }
 
-        // ── POST /api/auth/register ───────────────────────────────────────────
+        // POST /api/auth/register 
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequest request)
         {
@@ -42,7 +42,7 @@ namespace Maintenance_System.Controllers
             return Ok(new { message = result.Message });
         }
 
-        // ── POST /api/auth/login ──────────────────────────────────────────────
+        // POST /api/auth/login 
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
@@ -55,7 +55,7 @@ namespace Maintenance_System.Controllers
             return success ? Ok(data) : Unauthorized(new { message });
         }
 
-        // ── GET /api/auth/admin-only — RBAC proof for PM demo ─────────────────
+        // GET /api/auth/admin-only — RBAC proof for PM demo 
         // Returns 200 only when the bearer token carries Role = "Admin".
         // Returns 401 for no token, 403 for wrong role.
         [HttpGet("admin-only")]

@@ -1,8 +1,10 @@
 using Maintenance_System.Data;
+using Maintenance_System.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using CloudinaryDotNet;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +18,12 @@ var jwtAudience = builder.Configuration["Jwt:Audience"]!;
 var jwtKey = builder.Configuration["Jwt:SecretKey"]!;
 
 var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
+
+var cloudinaryAccount = new Account(
+    builder.Configuration["Cloudinary:CloudName"],
+    builder.Configuration["Cloudinary:ApiKey"],
+    builder.Configuration["Cloudinary:ApiSecret"]
+);
 
 builder.Services
     .AddAuthentication(options =>
@@ -41,20 +49,23 @@ builder.Services
         };
     });
 
+builder.Services.AddSingleton(new Cloudinary(cloudinaryAccount));
+
 builder.Services.AddAuthorization();
-// Add services to the container.
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddControllers();
 
 builder.Services.AddScoped<Maintenance_System.Services.AuthService>();
 
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-//builder.Services.AddOpenApi();
+builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<TicketService>();
+builder.Services.AddScoped<IPhotoService, PhotoService>();
 
 var app = builder.Build();
 
-// ── SUPERADMIN SEEDER ──────────────────────────────────────────────────
+// SUPERADMIN SEEDER 
 // Create a temporary scope to access the database on startup
 using (var scope = app.Services.CreateScope())
 {
